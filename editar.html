@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Editar mi portafolio</title><link rel="icon" href="img/favicon.svg">
+<style>
+@font-face{font-family:Poppins;src:url(fonts/poppins-400.woff2);font-weight:400}@font-face{font-family:Poppins;src:url(fonts/poppins-600.woff2);font-weight:600}
+*{box-sizing:border-box;min-width:0}body{margin:0;height:100vh;display:grid;grid-template:auto minmax(0,1fr)/minmax(340px,480px) minmax(0,1fr);font:16px/1.45 Poppins,sans-serif;color:#000;background:#fff}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 18px;background:#000;color:#fff}header h1{font-size:19px;margin:0;flex:1}
+#estado{font-size:15px}
+button{font:600 15px Poppins,sans-serif;min-height:40px;padding:0 14px;border-radius:10px;border:2px solid #000;background:transparent;color:inherit;cursor:pointer}
+header button{border-color:#fff}#bajar{background:#FFD9E2;border-color:#FFD9E2;color:#000}:focus-visible{outline:3px solid #5b7fa3;outline-offset:2px}
+form{overflow:auto;padding:14px 18px 80px}iframe{border:0;width:100%;height:100%;border-left:2px solid #000}
+details{border-top:2px solid #000;padding:4px 0}details details{border-top:1px solid #ccc;margin-left:12px}summary{font-weight:700;padding:10px 0;cursor:pointer}
+label{display:block;font-weight:600;font-size:15px;margin:10px 0}input,textarea{display:block;width:100%;margin-top:4px;font:400 16px/1.4 Poppins,sans-serif;color:inherit;padding:10px;border:1.5px solid #8a8a8a;border-radius:9px;background:#fff;field-sizing:content;min-height:44px}
+textarea{resize:vertical}select{display:block;width:100%;margin-top:4px;min-height:44px;font:400 16px Poppins,sans-serif;border:1.5px solid #8a8a8a;border-radius:9px;background:#fff;padding:0 8px}.fila{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.img{display:flex;gap:10px;align-items:end}.img label{flex:1}.img img{width:74px;height:56px;object-fit:cover;object-position:top;border:1px solid #8a8a8a;border-radius:7px;margin-bottom:10px;background:#f2f2f2}
+.guia{background:#f2f2f2;border-radius:12px;padding:12px 14px;margin:0 0 12px}.guia p{margin:0 0 6px}
+@media(max-width:900px){body{grid-template:auto 1fr/1fr}iframe{display:none}}
+</style></head><body>
+<header><h1>Editar mi portafolio</h1><span id="estado" role="status"></span><button type="button" id="deshacer">Deshacer</button><button type="button" id="bajar">Descargar contenido.js</button></header>
+<form onsubmit="return false"><div class="guia"><p>Cambia lo que quieras y míralo a la derecha.</p><p>Al terminar, descarga <b>contenido.js</b> y reemplaza el que está en la carpeta de tu portafolio.</p><p>Para usar una imagen nueva, cópiala primero a la carpeta <b>img</b> y elígela aquí.</p></div><div id="campos"></div></form>
+<iframe src="index.html" title="Vista previa"></iframe>
+<script src="contenido.js"></script>
+<script>
+{
+const N={persona:'Tus datos y portada',portada:'Las 3 tarjetas de la portada',proyectos:'Proyectos',experiencia:'Experiencia',puesto:'Puesto',mensajes:'Mensajes del chat (el primero lo escribe quien te visita)',equipo:'Lo que hago en un equipo',img:'Imagen',descripcion:'Descripción de la imagen (accesibilidad)',habilidades:'Habilidades',estudios:'Estudios y certificaciones',contacto:'Cierre y contacto',nombre:'Nombre',sello:'Texto de la pegatina redonda',logo:'Logo para fondo blanco',logoNegro:'Logo para fondo negro',titular:'Frase principal',intro:'Presentación',ilustracion:'Ilustración',whatsapp:'WhatsApp (52 + 10 dígitos)',mensajeWhatsapp:'Mensaje que te llega por WhatsApp',linkedin:'Link de LinkedIn',cv:'PDF del CV',id:'Identificador del link (sin espacios ni acentos)',titulo:'Título',resumen:'Resumen',rol:'Mi rol',fechas:'Fechas',color:'Color de fondo',resultado:'Resultado principal',antes:'Antes',despues:'Después',texto:'Texto',escena:'Animación en la página principal',tipo:'Tipo: pantallas, telefonos (2 pantallas de celular), recorrido, flores o piezas',pantallas:'Pantallas',piezas:'Piezas',img:'Imagen',paso:'Texto de la imagen',video:'Link del video',secciones:'Secciones del caso',puntos:'Lista de puntos',galeria:'Galería de pantallas',empresa:'Empresa',puesto:'Puesto',lista:'Lista',lugar:'Escuela',fecha:'Año',nota:'Nota'};
+const UNO={proyectos:'proyecto',portada:'tarjeta',experiencia:'puesto',habilidades:'grupo',estudios:'estudio',secciones:'sección',galeria:'pantalla',pantallas:'pantalla',puntos:'punto',lista:'elemento',piezas:'pieza',mensajes:'mensaje'};
+let D=JSON.parse(JSON.stringify(window.CONTENIDO)),pasado=[],abiertos=new Set(['persona']),t;
+const H=(k,a={},...h)=>{const x=Object.assign(document.createElement(k),a);x.append(...h);return x},campos=document.getElementById('campos'),marco=document.querySelector('iframe'),est=document.getElementById('estado');
+const ver=()=>{clearTimeout(t);t=setTimeout(()=>marco.contentWindow.postMessage({contenidoFer:D},location.protocol==='file:'?'*':location.origin),350)};
+const antes=()=>{pasado.push(JSON.stringify(D));if(pasado.length>80)pasado.shift();est.textContent='Cambios sin descargar'};
+const vacio=(v,k)=>typeof v==='string'?'':typeof v==='number'?v:Array.isArray(v)?[]:Object.fromEntries(Object.entries(v).map(([a,b])=>[a,a==='color'?b:a==='id'?'proyecto-'+Date.now().toString(36):a==='tipo'?'pantallas':vacio(b)]));
+const MOLDE={secciones:{titulo:'',texto:'',puntos:[]},galeria:{img:'',paso:''},pantallas:{img:'',paso:''},puntos:'',lista:'',piezas:'',mensajes:'',portada:{img:'',nombre:'',logo:'',texto:''}};
+const nuevo=(k,L)=>{if(k==='proyectos')return{id:'proyecto-'+Date.now().toString(36),nombre:'Nuevo proyecto',logo:'',logoNegro:'',titulo:'Título del proyecto',resumen:'',rol:'',fechas:'',color:'#FFFFFF',resultado:{antes:'',despues:'',texto:''},escena:{tipo:'pantallas',pantallas:[{img:'',paso:''}]},video:'',secciones:[{titulo:'El problema',texto:'',puntos:[]},{titulo:'Lo que diseñé',texto:'',puntos:[]},{titulo:'El resultado',texto:'',puntos:[]}],galeria:[{img:'',paso:''}]};return JSON.parse(JSON.stringify(k in MOLDE?MOLDE[k]:vacio(L[0])))};
+function campo(o,k,nom,ruta){const v=o[k],num=typeof v==='number',esImg=['img','ilustracion','logo','logoNegro'].includes(k);
+  const largo=!num&&!esImg&&(v.length>55||['texto','resumen','intro','nota','mensajeWhatsapp'].includes(k));
+  const i=k==='color'?H('select',{id:ruta},...[['#000000','Negro'],['#FFFFFF','Blanco']].map(([a,b])=>H('option',{value:a,textContent:b,selected:a===v.toUpperCase()}))):H(largo?'textarea':'input',{value:v,id:ruta});if(num){i.type='number';i.step='any'}
+  let toco=0;i.onfocus=()=>toco=0;const pon=x=>{if(!toco++)antes();o[k]=num?+x:x;ver()};i.oninput=()=>pon(i.value);
+  const l=H('label',{},nom,i);if(!esImg)return l;
+  const m=H('img',{alt:'',src:v||'img/favicon.svg'}),f=H('input',{type:'file',accept:'image/*',hidden:true}),b=H('button',{type:'button',textContent:'Elegir',onclick:()=>f.click()});b.style.marginBottom='10px';
+  f.onchange=()=>{if(f.files[0]){i.value=(k.startsWith('logo')?'img/logos/':'img/')+f.files[0].name;toco=0;pon(i.value);m.src=i.value}};i.onchange=()=>m.src=i.value;m.onerror=()=>{m.onerror=null;est.textContent='No encuentro '+i.value+' en la carpeta img'};
+  return H('div',{className:'img'},m,l,f,b)}
+function grupo(nom,ruta,cont){const d=H('details',{open:abiertos.has(ruta)},H('summary',{textContent:nom}));let listo=0;const llena=()=>{if(!listo++)d.append(cont())};if(d.open)llena();d.ontoggle=()=>{d.open?(abiertos.add(ruta),llena()):abiertos.delete(ruta)};return d}
+function pinta(o,ruta){const f=document.createDocumentFragment();
+  if(Array.isArray(o)){const k=ruta.split('/').pop(),u=UNO[k]||'elemento';
+    o.forEach((v,i)=>{const r=ruta+'/'+i,ctl=()=>H('div',{className:'fila'},...[['Subir',()=>i&&o.splice(i-1,0,o.splice(i,1)[0])],['Bajar',()=>i<o.length-1&&o.splice(i+1,0,o.splice(i,1)[0])],['Quitar',()=>o.splice(i,1)]].map(([t,fn])=>H('button',{type:'button',textContent:t,ariaLabel:t+' '+u+' '+(i+1),onclick:()=>{antes();fn();todo()}})));
+      f.append(typeof v==='object'?grupo(v.nombre||v.titulo||v.empresa||v.paso||u+' '+(i+1),r,()=>{const g=pinta(v,r);g.append(ctl());return g}):H('div',{},campo(o,i,u[0].toUpperCase()+u.slice(1)+' '+(i+1),r),ctl()))});
+    f.append(H('div',{className:'fila'},H('button',{type:'button',textContent:'Agregar '+u,onclick:()=>{antes();o.push(nuevo(k,o));abiertos.add(ruta+'/'+(o.length-1));todo()}})));return f}
+  for(const k in o){const r=ruta?ruta+'/'+k:k;f.append(typeof o[k]==='object'&&o[k]?grupo(N[k]||k,r,()=>pinta(o[k],r)):campo(o,k,N[k]||k,r))}return f}
+function todo(){campos.replaceChildren(pinta(D,''));ver()}
+document.getElementById('deshacer').onclick=()=>{if(pasado.length){D=JSON.parse(pasado.pop());todo()}};
+document.getElementById('bajar').onclick=()=>{const txt='/* TODO EL TEXTO Y LAS IMÁGENES DE TU PORTAFOLIO ESTÁN AQUÍ.\n   La forma fácil de cambiarlo: abre editar.html con doble clic.\n   También puedes editar este archivo a mano: cambia solo lo que está entre comillas. */\nwindow.CONTENIDO = '+JSON.stringify(D,null,2)+';\n';
+  const a=H('a',{href:URL.createObjectURL(new Blob([txt],{type:'text/javascript'})),download:'contenido.js'});a.click();est.textContent='Descargado. Reemplaza el archivo en tu carpeta.';pasado=pasado.slice();limpio=1};
+let limpio=0;addEventListener('input',()=>limpio=0);addEventListener('beforeunload',v=>{if(pasado.length&&!limpio)v.preventDefault()});
+todo();
+}
+</script></body></html>
