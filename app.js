@@ -13,6 +13,7 @@
   const wa = txt => `https://api.whatsapp.com/send?phone=${e(C.persona.whatsapp)}&text=${encodeURIComponent(txt || C.persona.mensajeWhatsapp)}`;
   const botonWa = (t = 'Escribir por WhatsApp', msg) => `<a class="boton" href="${wa(msg)}" target="_blank" rel="noopener" aria-label="${e(t)}"><svg aria-hidden="true"><use href="#wa"/></svg><span>${e(t)}</span></a>`;
   const externo = u => /^https?:/.test(u);
+  const cvWeb = externo(C.persona.cv) ? C.persona.cv : 'https://ferhuarte.github.io/portafolio/' + C.persona.cv; // el botón CV del menú abre el PDF en línea
   const botonCv = `<a class="boton linea" href="${url(C.persona.cv)}" ${externo(C.persona.cv) ? '' : 'download'} target="_blank" rel="noopener">Descargar CV</a>`;
 
   const dato = r => { if (!r || !r.despues) return ''; const larga = (r.antes + r.despues).length > 6;
@@ -192,7 +193,7 @@
     vista = 'inicio'; mueve();
   }
   function barra() {
-    $('#barra').innerHTML = `<a class="marca" href="#inicio">${e(C.persona.nombre)}</a><nav aria-label="Principal"><a href="#proyectos">Proyectos</a><a href="#experiencia">Experiencia</a><a class="cv" href="${url(C.persona.cv)}" ${externo(C.persona.cv) ? '' : 'download'} target="_blank" rel="noopener">CV</a>${botonWa('WhatsApp')}</nav>`;
+    $('#barra').innerHTML = `<a class="marca" href="#inicio">${e(C.persona.nombre)}</a><nav aria-label="Principal"><a href="#proyectos">Proyectos</a><a href="#experiencia">Experiencia</a><a class="cv" href="${url(cvWeb)}" target="_blank" rel="noopener">CV</a>${botonWa('WhatsApp')}</nav>`;
   }
   barra(); ruta(); tinteBarra();
   addEventListener('hashchange', () => { ruta(); tinteBarra(); });
